@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#009900">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="المحترف">
+<title>المحترف في التربية الإسلامية</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e9ffcd;font-family:Tahoma,"Segoe UI",sans-serif;color:#111;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom));text-align:center}
+button{font-family:inherit;font-size:16px;font-weight:bold;border:0;cursor:pointer;touch-action:manipulation}
+.btn{display:block;width:100%;padding:12px 10px;border-radius:24px;color:#fff;background:#0000ff;margin:8px 0;line-height:1.6}
+.btn:disabled{cursor:default}
+.nav{display:flex;justify-content:center;gap:22px;margin-bottom:10px}
+.ic{background:none;color:#e00;font-size:12px;min-width:48px}
+.ic img{display:block;height:52px;margin:0 auto 2px}
+.card{background:#fff;border-radius:14px;padding:12px;margin:10px 0;line-height:1.8}
+h1{color:#00f;font-size:24px;margin:10px 0}h2{color:#c00;font-size:18px;margin:6px 0}
+.blue{color:#00f}.red{color:#c00}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.sel{outline:4px solid #ffd400}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;background:#fff;border-block:4px solid #444;padding:6px;font-size:13px;font-weight:bold;color:#c00}
+.stats b{color:#00f}
+.qbox{background:#000;color:#fff;border:5px solid #ffc800;border-radius:6px;margin:10px 0;padding-bottom:10px}
+.qhead{background:#fff;color:#00f;display:flex;justify-content:space-between;align-items:center;padding:4px 8px;font-size:13px;font-weight:bold}
+.qhead img{height:28px;vertical-align:middle}
+.q{font-size:18px;font-weight:bold;line-height:1.8;padding:12px 8px}
+.ans{display:flex;align-items:center;gap:6px}.ans .btn{flex:1;min-width:0}.ans img{width:38px}.ans img.face{width:42px}
+.qbox .ic{color:#fff;font-size:14px}.qbox .ic:disabled{opacity:.35}
+details{margin:8px 0}summary{list-style:none;background:#7a2ca0;color:#fff;padding:12px;border-radius:22px;font-weight:bold;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+ul{text-align:right;padding-inline-start:20px}
+#modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+#modal[hidden]{display:none}
+#modal div{background:#fff;border-radius:14px;padding:18px;max-width:360px;width:100%;text-align:center;line-height:1.8}
+a{color:#00f}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="modal" hidden><div><p id="mtext"></p><div class="row"><button class="btn" style="background:#009900" id="yes">نعم</button><button class="btn" style="background:#c00" id="no">لا</button></div></div></div>
+<script>
+const IMG={"deen": "assets/deen.png", "exit": "assets/exit.png", "home": "assets/home.png", "speaker": "assets/speaker.png", "mute": "assets/mute.png", "about": "assets/about.png", "facebook": "assets/facebook.png", "next": "assets/next.png", "prev": "assets/prev.png", "result": "assets/result.png", "exceed": "assets/exceed.png", "review": "assets/review.png", "new": "assets/new.png", "return": "assets/return.png", "timer": "assets/timer.png", "n1": "assets/n1.png", "n2": "assets/n2.png", "n3": "assets/n3.png", "n4": "assets/n4.png", "t": "assets/t.png", "f": "assets/f.png", "pass": "assets/pass.png", "fail": "assets/fail.png", "passlogo": "assets/passlogo.png", "timeless": "assets/timeless.png", "islcover": "assets/islcover.jpg"}, SND={"click": "assets/click.mp3", "pass": "assets/pass.mp3", "fail": "assets/fail.mp3"}, DATA_URL="islamic.csv";
+const FB="https://www.facebook.com/androidexams";
+const UNITS=[
+["الأولى","القرآن الكريم",["منهج التعامل مع القرآن والسنة النبوية الشريفة","قصة خلق آدم –عليه السلام","منهج القرآن الكريم في التربية","التحاكم لشرع الله تعالى","الاعتصام بالله تعالى","قصة موسى عليه السلام مع الخضر","سنن الله تعالى في المجتمعات","سورة إبراهيم 1-12","سورة إبراهيم 13-34","سورة إبراهيم 35-52"]],
+["الثانية","العقيدة الإسلامية",["منهج القرآن الكريم في ترسيخ حقائق الإيمان","أثر الإيمان في المجتمع البشري","الشرك بالله تعالى- ظاهر وخفي"]],
+["الثالثة","الحديث الشريف",["جهود العلماء في الحفاظ على السنة النبوية الشريفة","فضل التفقه في الدين","الأعمال التي لا يقطع ثوابها","موقف الإسلام من البدع"]],
+["الرابعة","السير والتراجم",["مواقف من سيرة الرسول صلى الله عليه وسلم","عائشة أم المؤمنين رضي الله عنها","القائد الفاتح صلاح الدين الأيوبي","من أعلام المسلمين: العز بن عبد السلام"]],
+["الخامسة","الفقه الإسلامي",["فقه الدعوة والجهاد","الإيمان والنذور","الربا","بيع المرابحة والتأمين","تنظيم النسل وتحديده"]],
+["السادسة","الفكر الإسلامي",["الفرق والمذاهب في الإسلام","الإسلام والمرأة","العولمة","ترسيخ القيم الفاضلة في المجتمع"]]];
+let n=0;UNITS.forEach(u=>u.push(u[2].map(()=>++n)));
+
+const store={get(k){try{return JSON.parse(localStorage.getItem("islamic12."+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("islamic12."+k,JSON.stringify(v));return true}catch(e){return false}}};
+// row: [unit, lesson, correct, question, a, b, c, d, year]
+let DB=[], mute=!!store.get("mute");
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const players={};for(const k in SND)players[k]=new Audio(SND[k]);
+function play(k){if(mute)return;const a=players[k];a.currentTime=0;a.play().catch(()=>{})}
+let ticker=null,reveal=null,exam=null;
+function stop(){clearInterval(ticker);clearTimeout(reveal)}
+function ask(text,onYes,alertOnly){$("#mtext").textContent=text;$("#modal").hidden=false;$("#yes").textContent=alertOnly?"حسناً":"نعم";$("#no").hidden=!!alertOnly;
+ $("#yes").onclick=()=>{$("#modal").hidden=true;onYes&&onYes()};$("#no").onclick=()=>$("#modal").hidden=true}
+const say=t=>ask(t,null,true);
+function icon(img,label,act,extra=""){return `<button class="ic" data-act="${act}" ${extra}><img src="${IMG[img]}" alt="">${label}</button>`}
+let acts={};
+function show(html,a){app.innerHTML=html;acts=a||{};window.scrollTo(0,0)}
+app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const[name,arg]=b.dataset.act.split(":");acts[name]&&acts[name](arg)});
+const tap=f=>x=>{play("click");f(x)};
+
+function home(){stop();exam=null;
+ show(`<div class="nav">${icon("facebook","صفحتنا","fb")}${icon("about","حول","about")}</div>
+ <h1>المحترف في التربية الإسلامية</h1><h2>توجيهي فلسطين</h2>
+ <div><img src="${IMG.deen}" alt="" style="max-width:62%;vertical-align:middle"> <img src="${IMG.islcover}" alt="" style="width:56px;vertical-align:middle"></div>
+ <div class="card" style="background:#cf73ff;font-weight:bold;font-size:14px">المحترف في التربية الاسلامية هو التطبيق الثالث من تطبيقات سلسلة المحترف الالكترونية، ويحوي ${DB.length} سؤالاً من نوع الاختيار من متعدد.</div>
+ <button class="btn" style="background:#0000a7" data-act="exams">صفحة الاختبارات</button>
+ <button class="btn" style="background:#ba00ba" data-act="update">تحديث البيانات</button>
+ <button class="btn" style="background:#976767" data-act="about">تعليمات التطبيق</button>
+ <button class="btn" style="background:#009900" data-act="install">تثبيت التطبيق على الهاتف</button>
+ <p id="offline" class="blue" style="font-size:13px;margin:8px">${offline}</p>
+ <p class="red"><b>الاصدار: <span class="blue">1.3</span></b></p>`,
+ {install:tap(install),fb:tap(()=>window.open(FB,"_blank","noopener")),about:tap(about),exams:tap(()=>setup()),update:tap(()=>ask("هل تريد تحديث بيانات التطبيق؟",update))})}
+
+// الأعمدة: No;Ch;Lrn;N;T;Q;A;B;C;D;Qv;Yr;Lrn;No  (الفاصل ; أو ,)
+function parseCSV(text){text=text.replace(/^﻿/,"");const head=text.split("\n")[0],sep=head.split(";").length>head.split(",").length?";":",";
+ const rows=[];let r=[],f="",q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c=='"'){if(text[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c=='"'&&!f)q=true;else if(c==sep){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}
+ if(f||r.length){r.push(f);rows.push(r)}return rows}
+function toDB(text){return parseCSV(text).slice(1)
+ .filter(r=>r.length>=12&&UNITS[r[1]-1]&&UNITS[r[1]-1][2][r[2]-1]&&r[5].trim())
+ .map(r=>[+r[1],+r[2],r[4].trim(),r[5],r[6],r[7],r[8],r[9],r[11]])}
+async function readData(url,options){const res=await fetch(url,options);if(!res.ok)throw new Error(res.status);
+ const copy=res.clone(),rows=toDB(new TextDecoder("utf-8",{fatal:true}).decode(await res.arrayBuffer()));
+ if(!rows.length)throw new Error("empty");return{rows,copy}}
+async function load(){stop();show("<p class='card'>جاري تحميل الأسئلة...</p>");
+ try{DB=(await readData(DATA_URL)).rows;home()}
+ catch(e){show(`<p class="card">تعذر تحميل الأسئلة. اتصل بالإنترنت وحاول مرة أخرى.</p><button class="btn" data-act="retry">إعادة المحاولة</button>`,{retry:load})}}
+async function update(){say("جاري التحديث، انتظر قليلاً من فضلك!");
+ try{const{rows,copy}=await readData(DATA_URL+"?fresh="+Date.now(),{cache:"no-store"});DB=rows;let saved=false;
+  try{await(await caches.open("islamic12-data")).put(DATA_URL,copy);saved=true}catch(e){}
+  home();say(`تم التحديث: ${rows.length} سؤالاً.`+(saved?"":" (تعذر حفظها للعمل دون إنترنت)"))
+ }catch(e){say("فشل تحديث البيانات، تحقق من الاتصال وحاول مرة أخرى. ما زالت الأسئلة الحالية متاحة.")}}
+
+function about(){stop();
+ const counts=UNITS.map((u,i)=>`<li>الوحدة ${i+1} (${u[1]}): <b class="blue">${DB.filter(r=>r[0]==i+1).length}</b></li>`).join("");
+ show(`<div class="nav">${icon("home","الرئيسية","home")}</div><h2>تعليمات ومعلومات حول المحترف في التربية الإسلامية</h2>
+ <div class="card">يحتوي التطبيق على <b>${DB.length}</b> فقرة موزعة على جميع الوحدات:<ul>${counts}</ul></div>
+ <div class="card"><ul><li>يمكن اختيار 10 أو 20 أو 40 فقرة، وإذا كان العدد المتوفر أقل يأخذ التطبيق العدد الفعلي.</li><li>الأسئلة مرتبة عشوائياً في كل اختبار وبدون تكرار.</li><li>مدة الإجابة عن كل سؤال دقيقة ونصف.</li><li>تظهر الإجابة الصحيحة بعد الإجابة مباشرة.</li><li>تظهر النتيجة في نهاية الاختبار ويمكن مراجعة الأسئلة.</li></ul></div>
+ <div class="card"><h2>مسؤول التطبيق</h2>م.أسامة أبو صالح<br>واتساب: <a dir="ltr" href="https://wa.me/972569008153">+972569008153</a><br><a href="mailto:osama@nhebron.edu.ps">osama@nhebron.edu.ps</a></div>`,{home:tap(home)})}
+
+const sel={size:0,mode:"",pick:null,open:0};
+function setup(keep){stop();if(!keep)Object.assign(sel,{size:0,mode:"",pick:null,open:0});draw()}
+function choose(){const p=sel.pick;if(!p)return null;const[t,v]=p.split("-");
+ if(t=="L"){const[u,l]=v.split(".").map(Number);return{rows:DB.filter(r=>r[0]==u&&r[1]==l),name:`الوحدة ${u}: ${UNITS[u-1][1]}، الدرس ${UNITS[u-1][3][l-1]}: ${UNITS[u-1][2][l-1]}`}}
+ if(t=="C")return{rows:DB.filter(r=>r[0]==+v),name:`الوحدة ${v}: ${UNITS[v-1][1]}`};
+ // الفصل الأول: الوحدات 1-3، الفصل الثاني: الوحدات 4-6
+ const f={1:[1,3,"الفصل الأول"],2:[4,6,"الفصل الثاني"],12:[1,6,"الفصلين"]}[v];return{rows:DB.filter(r=>r[0]>=f[0]&&r[0]<=f[1]),name:f[2]}}
+function draw(){const y=window.scrollY;
+ const opt=(a,label,on,color)=>`<button class="btn ${on?"sel":""}" style="background:${color}" data-act="${a}">${on?"✔ ":""}${label}</button>`;
+ let list="";
+ if(sel.size&&sel.mode=="L")list=UNITS.map((u,i)=>`<details data-u="${i+1}" ${sel.open==i+1?"open":""}><summary>الوحدة ${u[0]} - ${u[1]}</summary>${u[2].map((t,j)=>opt(`pick:L-${i+1}.${j+1}`,`${u[3][j]}- ${t}`,sel.pick==`L-${i+1}.${j+1}`,"#0000ff")).join("")}</details>`).join("");
+ if(sel.size&&sel.mode=="C")list=UNITS.map((u,i)=>opt(`pick:C-${i+1}`,`الوحدة ${u[0]} - ${u[1]}`,sel.pick==`C-${i+1}`,"#7a2ca0")).join("");
+ if(sel.size&&sel.mode=="F")list=[[1,"الفصل الأول"],[2,"الفصل الثاني"],[12,"الفصلين"]].map(f=>opt(`pick:F-${f[0]}`,f[1],sel.pick==`F-${f[0]}`,"#7a2ca0")).join("");
+ const c=choose(),total=c?Math.min(sel.size,c.rows.length):0;
+ show(`<div class="nav">${icon("home","الرئيسية","home")}</div><h1>التربية الإسلامية</h1><p><b>للصف الثاني عشر – جميع الفروع عدا الشرعي</b></p>
+ <div class="row" style="align-items:flex-start;margin-top:8px"><div><h2>موضوع الاختبار</h2>${[["L","حسب الدرس"],["C","حسب الوحدة"],["F","حسب الفصل"]].map(m=>opt("mode:"+m[0],m[1],sel.mode==m[0],"#444")).join("")}</div>
+ <div><h2>فقرات الاختبار</h2>${[[10,"#009900"],[20,"#3333ff"],[40,"#e68a00"]].map(s=>opt("size:"+s[0],s[0]+(s[0]==10?" فقرات":" فقرة"),sel.size==s[0],sel.mode?s[1]:"#bbb")).join("")}</div></div>
+ ${c?"":list}${c?`<div class="card" id="info">${total?`<h2>تعليمات الاختبار</h2>يتكون الاختبار من <b>${total}</b> ${total<=10?"فقرات":"فقرة"} في التربية الإسلامية، ${esc(c.name)}، وعلى المشترك الإجابة عنها جميعها.<button class="btn" style="background:#009900" data-act="start">ابدأ الاختبار</button>`:"لا تتوفر أسئلة في هذا الموضوع!"}<button class="btn" style="background:#976767" data-act="back">تغيير الموضوع</button></div>`:(!sel.mode?"<p class='card'>اختر موضوع الاختبار أولاً</p>":!sel.size?"<p class='card'>اختر عدد الفقرات</p>":"")}`,
+ {home:tap(home),mode:tap(m=>{Object.assign(sel,{mode:m,size:0,pick:null,open:0});draw()}),
+  size:tap(s=>{if(!sel.mode)return say("اختر موضوع الاختبار أولاً");sel.size=+s;sel.pick=null;draw()}),
+  pick:tap(p=>{sel.pick=p;if(p[0]=="L")sel.open=+p.slice(2).split(".")[0];draw()}),
+  back:tap(()=>{sel.pick=null;draw()}),
+  start:tap(()=>{const rows=shuffle(choose().rows).slice(0,total);start(rows,choose().name)})});
+ window.scrollTo(0,y)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// choice: 1-4 = إجابة المشترك، "pass" = تجاوز، "time" = انتهى الوقت
+function start(rows,name){exam={rows,name,i:0,choices:[],shown:false,t:90,end:0};question()}
+function question(){stop();exam.shown=false;exam.t=90;exam.end=Date.now()+90000;quiz();ticker=setInterval(tick,250)}
+function tick(){if(!exam||exam.choices[exam.i]!==undefined)return;exam.t=Math.max(0,Math.ceil((exam.end-Date.now())/1000));
+ const el=$("#time");if(el)el.textContent=clock(exam.t);
+ if(!exam.t){clearInterval(ticker);$("#modal").hidden=true;exam.choices[exam.i]="time";exam.shown=true;play("fail");quiz();say("انتهى وقت إجابة السؤال!")}}
+const clock=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
+function tally(){const s={ok:0,bad:0,pass:0,time:0};exam.choices.forEach((c,i)=>{if(c=="pass")s.pass++;else if(c=="time")s.time++;else if(String(c)==exam.rows[i][2])s.ok++;else s.bad++});return s}
+function answers(r,choice,showRight,enabled){return [1,2,3,4].map(k=>{let bg="#0000ff",mark="n"+k,face="";
+ if(showRight&&String(k)==r[2]){bg="#009900";mark="t"}
+ if(choice===k){if(String(k)==r[2]){bg="#009900";mark="t";face="pass"}else{bg="#ff0000";mark="f";face="fail"}}
+ return `<div class="ans"><button class="btn" style="background:${bg}" data-act="ans:${k}" ${enabled?"":"disabled"}>${esc(r[3+k])}</button><img src="${IMG[mark]}" alt="${k}">${face?`<img class="face" src="${IMG[face]}" alt="">`:""}</div>`}).join("")}
+function quiz(){const e=exam,r=e.rows[e.i],c=e.choices[e.i],done=c!==undefined,s=tally(),last=e.i==e.rows.length-1;
+ const answered=typeof c=="number";
+ show(`<div class="nav">${icon("exit","خروج","quit")}${icon(mute?"mute":"speaker",mute?"كتم":"تشغيل","mute")}</div>
+ <p class="blue" style="font-size:13px;margin-bottom:6px"><b>${esc(e.name)}</b></p>
+ <div class="stats"><span>رقم السؤال: <b>${e.i+1}</b></span><span>عدد الأسئلة: <b>${e.rows.length}</b></span><span>الإجابات الخاطئة: <b>${s.bad}</b></span><span>الإجابات الصحيحة: <b>${s.ok}</b></span><span>المتجاوز عنها: <b>${s.pass}</b></span><span>المتجاوزة للوقت: <b>${s.time}</b></span></div>
+ <div class="qbox"><div class="qhead"><span><img src="${IMG.timer}" alt=""> <span id="time">${clock(e.t)}</span></span><span>${r[8].trim()?"<span class='red'>سنة الورود:</span> <bdi>"+esc(r[8])+"</bdi>":""}</span></div>
+ <div class="q">${esc(r[3])}</div>
+ ${!done?icon("exceed","تجاوز","skip"):e.shown?icon(last?"result":"next",last?"النتيجة":"التالي","next"):"<div style='height:70px'></div>"}</div>
+ ${answers(r,answered?c:null,e.shown&&answered,!done)}`,
+ {quit:tap(()=>ask("هل تريد الخروج من الاختبار؟",home)),
+  mute:()=>{mute=!mute;store.set("mute",mute);play("click");quiz()},
+  skip:tap(()=>ask("هل تريد تجاوز هذه الفقرة؟",()=>{if(exam!==e||e.choices[e.i]!==undefined)return;clearInterval(ticker);e.choices[e.i]="pass";play("fail");if(last){e.shown=true;quiz()}else{e.i++;question()}})),
+  ans:k=>{if(e.choices[e.i]!==undefined)return;k=+k;clearInterval(ticker);e.choices[e.i]=k;play(String(k)==r[2]?"pass":"fail");quiz();reveal=setTimeout(()=>{e.shown=true;quiz()},2000)},
+  next:tap(()=>{if(last)result(true);else{e.i++;question()}})})}
+
+function result(sound){stop();const e=exam,s=tally(),avg=s.ok/e.rows.length*100,win=avg>=50;if(sound)play(win?"pass":"fail");
+ show(`<h1 class="red">${win?"ألف مبارك... نجحت في الاختبار":"للأسف... لم تنجح في الاختبار"}</h1><img src="${IMG[win?"pass":"fail"]}" alt="" width="100">
+ <div class="card" style="background:#000;color:#fff;font-weight:bold">عدد الأسئلة: ${e.rows.length}<br>الإجابات الصحيحة: ${s.ok}<br>الإجابات الخاطئة: ${s.bad}<br>المتجاوزة للوقت: ${s.time}<br>المتجاوز عنها: ${s.pass}</div>
+ <h2>نسبة النجاح: <span class="blue">${avg.toFixed(1)}%</span></h2>
+ <div class="nav" style="flex-wrap:wrap;gap:14px">${icon("review","مراجعة الاختبار","review")}${icon("new","اختبار جديد","fresh")}${icon("home","الرئيسية","home")}</div>`,
+ {review:tap(()=>review(0)),fresh:tap(()=>ask("هل تريد إنشاء اختبار جديد؟",()=>setup())),home:tap(home)})}
+
+function review(i){const e=exam,r=e.rows[i],c=e.choices[i];
+ const hint=c=="pass"?["المشترك تجاوز عن هذه الفقرة!","passlogo"]:c=="time"?["المشترك تجاوز الوقت المحدد في الإجابة عن هذه الفقرة!","timeless"]:String(c)==r[2]?["إجابة المشترك صحيحة","pass"]:["إجابة المشترك خاطئة!","fail"];
+ show(`<div class="nav">${icon("return","النتيجة","res")}${icon("new","جديد","fresh")}${icon("home","الرئيسية","home")}</div>
+ <h2>مراجعة الاختبار – السؤال <span class="blue">${i+1}</span> من ${e.rows.length}</h2>
+ <div class="qbox"><div class="q">${esc(r[3])}</div><div class="row">${icon("prev","السابق","go:"+(i-1),i?"":"disabled")}${icon("next","التالي","go:"+(i+1),i<e.rows.length-1?"":"disabled")}</div></div>
+ <p class="card blue"><img src="${IMG[hint[1]]}" alt="" width="44" style="vertical-align:middle"> <b>${hint[0]}</b></p>
+ ${answers(r,typeof c=="number"?c:null,true,false)}`,
+ {res:tap(()=>result(false)),fresh:tap(()=>ask("هل تريد إنشاء اختبار جديد؟",()=>setup())),home:tap(home),go:tap(x=>review(+x))})}
+let offline="",prompter=null;
+function setOffline(t){offline=t;const el=$("#offline");if(el)el.textContent=t}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompter=e});
+function install(){if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return say("التطبيق مثبت وتستخدمه الآن.");
+ if(prompter){prompter.prompt();prompter=null;return}
+ say(/iphone|ipad|ipod/i.test(navigator.userAgent)?"على آيفون: افتح الرابط في Safari، ثم اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».":"من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».")}
+if("serviceWorker" in navigator&&window.isSecureContext){setOffline("جاري التجهيز للعمل دون إنترنت...");
+ navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>setOffline("✔ جاهز للعمل دون إنترنت")).catch(()=>setOffline("تعذر التجهيز للعمل دون إنترنت"))}
+app.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.u){if(d.open){sel.open=+d.dataset.u;app.querySelectorAll("details").forEach(o=>{if(o!==d)o.open=false})}}},true);
+load();
+</script>
+</body>
+</html>
