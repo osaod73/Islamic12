@@ -1,6 +1,6 @@
 // غيّر رقم الإصدار عند تعديل أي ملف غير islamic.csv
-const VERSION="islamic12-v1", DATA="islamic12-data", CSV="islamic.csv";
-const FILES=["./", "index.html", "manifest.webmanifest", "assets/deen.png", "assets/exit.png", "assets/home.png", "assets/speaker.png", "assets/mute.png", "assets/about.png", "assets/facebook.png", "assets/next.png", "assets/prev.png", "assets/result.png", "assets/exceed.png", "assets/review.png", "assets/new.png", "assets/return.png", "assets/timer.png", "assets/n1.png", "assets/n2.png", "assets/n3.png", "assets/n4.png", "assets/t.png", "assets/f.png", "assets/pass.png", "assets/fail.png", "assets/passlogo.png", "assets/timeless.png", "assets/islcover.jpg", "assets/click.mp3", "assets/pass.mp3", "assets/fail.mp3", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
+const VERSION="islamic12-v3", DATA="islamic12-data", CSV="islamic.csv";
+const FILES=["fonts/AppArabic-400.woff", "fonts/AppLatin-400.woff", "fonts/AppLatin-700.woff", "./", "index.html", "manifest.webmanifest", "assets/deen.png", "assets/exit.png", "assets/home.png", "assets/speaker.png", "assets/mute.png", "assets/about.png", "assets/facebook.png", "assets/next.png", "assets/prev.png", "assets/result.png", "assets/exceed.png", "assets/review.png", "assets/new.png", "assets/return.png", "assets/timer.png", "assets/n1.png", "assets/n2.png", "assets/n3.png", "assets/n4.png", "assets/t.png", "assets/f.png", "assets/pass.png", "assets/fail.png", "assets/passlogo.png", "assets/timeless.png", "assets/islcover.jpg", "assets/click.mp3", "assets/pass.mp3", "assets/fail.mp3", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 const fresh=url=>fetch(url,{cache:"reload"}).then(r=>{if(!r.ok)throw new Error(url);return r});
 self.addEventListener("install",e=>e.waitUntil((async()=>{
  const shell=await caches.open(VERSION);
@@ -26,6 +26,7 @@ async function asset(request){const cache=await caches.open(VERSION);
  const buf=await hit.arrayBuffer(),start=+m[1],end=m[2]?Math.min(+m[2],buf.byteLength-1):buf.byteLength-1;
  return new Response(buf.slice(start,end+1),{status:206,headers:{"Content-Type":hit.headers.get("Content-Type")||"audio/mpeg","Content-Range":`bytes ${start}-${end}/${buf.byteLength}`,"Content-Length":String(end-start+1)}})}
 self.addEventListener("fetch",e=>{const url=new URL(e.request.url);
- if(e.request.method!=="GET"||url.origin!==location.origin)return;
+ if(e.request.method!=="GET")return;
+ if(url.origin!==location.origin)return;
  if(url.pathname.endsWith("/"+CSV)){if(!url.searchParams.has("fresh"))e.respondWith(data(e.request));return}
  e.respondWith(asset(e.request))});
